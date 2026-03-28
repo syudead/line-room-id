@@ -1,16 +1,16 @@
 # LINE Room ID Capture
 
-A tiny Express app that receives LINE Webhook events and displays the `roomId`, `groupId`, and `userId` in a clean web UI.
+A Deno/Hono app that receives LINE Webhook events and displays the `roomId`, `groupId`, and `userId` in a clean web UI. Runs on [Deno Deploy](https://deno.com/deploy).
 
-## Setup
+## Local development
 
 ```bash
-npm install
 cp .env.example .env
-npm start
+# edit .env with your values
+deno task dev
 ```
 
-The server starts on `http://localhost:3001` by default.
+The server starts on `http://localhost:8000` by default (Deno's default port).
 
 ## Configuration
 
@@ -18,39 +18,48 @@ Edit `.env`:
 
 | Variable | Default | Description |
 |---|---|---|
-| `PORT` | `3001` | HTTP port |
 | `LINE_CHANNEL_SECRET` | — | Required when `VERIFY_SIGNATURE=true` |
 | `VERIFY_SIGNATURE` | `false` | Set to `true` to validate LINE signatures |
 
-## Usage
+## Deploy to Deno Deploy
 
-### 1. Expose your local server
+### Option 1: GitHub integration (recommended)
 
-Use [ngrok](https://ngrok.com/) or similar to get a public HTTPS URL:
+1. Push this repo to GitHub
+2. Go to [dash.deno.com](https://dash.deno.com/) → **New Project**
+3. Connect your GitHub repo
+4. Set **Entry point** to `main.ts`
+5. Add environment variables (`LINE_CHANNEL_SECRET`, `VERIFY_SIGNATURE`) in project settings
+6. Deploy — your app gets a `https://your-project.deno.dev` URL
+
+### Option 2: deployctl CLI
 
 ```bash
-ngrok http 3001
+deno install -Arf jsr:@deno/deployctl
+deployctl deploy --project=your-project-name main.ts
 ```
 
-Copy the `https://xxxx.ngrok-free.app` URL.
+## Usage
 
-### 2. Set the Webhook URL in LINE Developers Console
+### 1. Set the Webhook URL in LINE Developers Console
 
 1. Go to [developers.line.biz](https://developers.line.biz/)
 2. Open your channel → **Messaging API** tab
-3. Set **Webhook URL** to `https://xxxx.ngrok-free.app/webhook`
+3. Set **Webhook URL** to `https://your-project.deno.dev/webhook`
 4. Click **Verify** — you should see `200 OK`
 5. Enable **Use webhook**
 
-### 3. Trigger events
+### 2. Trigger events
 
 - **User source**: Send a direct message to your bot
 - **Group source**: Add the bot to a group and send a message
 - **Room source**: Add the bot to a multi-person chat room and send a message
 
-### 4. View captured IDs
+### 3. View captured IDs
 
-Open `http://localhost:3001` in your browser. The page auto-refreshes every 3 seconds and shows all captured event IDs. Click **copy** next to any ID to copy it to clipboard.
+Open `https://your-project.deno.dev` in your browser. The page auto-refreshes every 3 seconds and shows all captured event IDs. Click **copy** next to any ID to copy it to clipboard.
+
+> **Note:** Deno Deploy is stateless — events are stored in memory per isolate instance and will reset on redeploy or inactivity.
 
 ## Webhook endpoint
 
